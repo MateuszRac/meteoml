@@ -2,8 +2,8 @@ name: prognoza
 
 on:
   schedule:
-    - cron: "55 7 * * *"      # przebieg 00 UTC (na serwerze ECMWF ok. 07:35 UTC)
-    - cron: "55 19 * * *"     # przebieg 12 UTC
+    - cron: "25 3 * * *"      # przebieg 00 UTC (ICON na serwerze DWD ok. 03:05 UTC)
+    - cron: "25 15 * * *"     # przebieg 12 UTC
   workflow_dispatch:
     inputs:
       do:
@@ -15,6 +15,11 @@ on:
       doby:
         description: Doby burzowe (0 - bez burz)
         default: "3"
+      model:
+        description: Model prognozy
+        type: choice
+        options: [icon, ifs]
+        default: icon
 
 concurrency:
   group: prognoza
@@ -55,6 +60,7 @@ jobs:
           DO: ${{ inputs.do || '72' }}
           KROK: ${{ inputs.krok || '3' }}
           DOBY: ${{ inputs.doby || '3' }}
+          METEO_MODEL: ${{ inputs.model || 'icon' }}
         run: |
           if ! python kod/scripts/publikuj.py --cicho --zostaw-bufor --procesy 3 \
                --do "$DO" --krok "$KROK" --doby "$DOBY" --wyjscie strona 2> bledy.log; then
